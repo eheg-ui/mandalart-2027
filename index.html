@@ -134,16 +134,21 @@
       box-shadow: 0 10px 30px rgba(62, 38, 28, 0.1);
       position: relative;
     }
-    /* ===== 헤더 상단 ===== */
-    .header-top {
-      display: grid;
-      grid-template-columns: 0.92fr 1.55fr;
-      gap: 10px;
-      align-items: center;
-    }
     .title-area {
       padding-left: 2px;
     }
+/* 기본: 제목과 말풍선을 세로로 배치 */
+.header-top {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+/* 넓은 화면(PC)에서만 좌우 2단 배치 */
+@media (min-width: 900px) {
+  .header-top {
+    grid-template-columns: 0.92fr 1.55fr;
+    gap: 10px;
+  }
+}
     .year-text {
       font-family: 'Gowun Dodum', 'Pretendard', sans-serif;
       font-size: clamp(24px, 5vw, 38px);
@@ -990,6 +995,57 @@
     .capturing .memo-dot {
       opacity: 0 !important;
     }
+/* ===== 📱 모바일 대응 보정 ===== */
+/* 제목 한 줄 유지 */
+.main-title {
+  white-space: nowrap;
+}
+
+/* 휴대폰 화면(600px 이하): 제목 → 말풍선을 위아래로 배치 */
+@media (max-width: 600px) {
+  .header-top {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .title-area {
+    text-align: left;
+  }
+  .main-title {
+    font-size: 24px;
+  }
+  .year-text {
+    font-size: 30px;
+  }
+  .bubble-wrap {
+    min-height: 62px;
+    padding: 10px 16px;
+  }
+  .resolution-input {
+    font-size: 14px;
+  }
+  .resolution-input::placeholder {
+    font-size: 13px;
+  }
+  /* 칸 안 글씨 크기 보정 (좁은 칸에서도 읽히도록) */
+  .cell {
+    padding: 2px;
+  }
+  .cell-text {
+    font-size: 11px;
+  }
+  .cell-text.len-med {
+    font-size: 9.5px;
+  }
+  .cell-text.len-long {
+    font-size: 8.5px;
+  }
+  .cell-text.is-empty {
+    font-size: 9px;
+  }
+  .mandalart-board {
+    gap: 5px;
+  }
+}
   </style>
 </head>
 <body class="check-mode">
