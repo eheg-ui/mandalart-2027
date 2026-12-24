@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes" />
+  <title>2027 양의 해 만다라트 차트</title>
+  <!-- 모바일 홈 화면 바로가기 (PWA) 설정 -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="2027 만다라트" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#FBF6EE" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
+  <!-- 가독성 좋은 깔끔한 폰트 (Pretendard + Gowun Dodum) -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet" />
+  <!-- 이미지 저장용 라이브러리 -->
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+  <style>
+    /* ===== 베이지 & 빨강 & 진한 갈색 컬러 팔레트 ===== */
+    :root {
+      --bg-outer: #EFE6D8;         /* 바깥 배경 베이지 */
+      --paper: #FBF6EE;            /* 차트 종이 크림 베이지 */
+      --ink: #3E261C;              /* 진한 갈색 (글씨 & 선) */
+      --ink-soft: #856556;         /* 부드러운 갈색 (보조 텍스트) */
+      --beige-sub: #EFE1CC;        /* 소목표 칸 & 하이라이트 베이지 */
+      --beige-empty: #F2E7D8;      /* 배터리 빈 칸 베이지 */
+      --red-main: #C43B34;         /* 포인트 빨강 (동그라미 & 배터리) */
+      --red-deep: #A62B25;         /* 딥 레드 */
+      --red-soft: #F7DCD6;         /* 정중앙 핵심 목표 & 말풍선 연빨강/로즈베이지 */
+      --progress-dot: #9A6B4C;     /* 진행 중 메모 표시용 따뜻한 갈색 */
+      --sheep-wool: #FFFDF9;       /* 양 털 크림색 */
+      --shadow: rgba(62, 38, 28, 0.08);
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 14px 10px 44px;
+      background-color: var(--bg-outer);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      letter-spacing: -0.015em;
+    }
+    /* ===== 상단 도구 모음 ===== */
+    .toolbar {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 8px 10px;
+      background: var(--paper);
+      border: 1.8px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 3px 10px var(--shadow);
+    }
+    .mode-switch {
+      display: inline-flex;
+      background: var(--beige-sub);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1.5px solid var(--ink);
+      gap: 3px;
+    }
+    .mode-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mode-btn.active {
+      background: var(--red-main);
+      color: #FFFDF9;
+    }
+    .tool-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .icon-btn {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: #FFFDF9;
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 9px;
+      padding: 6px 9px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn:hover { background: var(--beige-sub); }
+    .icon-btn.accent-btn {
+      background: var(--red-soft);
+      color: var(--red-deep);
+      border-color: var(--red-main);
+      font-weight: 700;
+    }
+    .icon-btn.accent-btn:hover {
+      background: #F2CBC2;
+    }
+    /* ===== 메인 만다라트 포스터 영역 ===== */
+    .poster {
+      width: 100%;
+      max-width: 760px;
+      background: var(--paper);
+      padding: clamp(16px, 3.8vw, 34px) clamp(12px, 3.2vw, 30px) clamp(18px, 3vw, 28px);
+      border-radius: 12px;
+      border: 1.5px solid rgba(62, 38, 28, 0.16);
+      box-shadow: 0 10px 30px rgba(62, 38, 28, 0.1);
+      position: relative;
+    }
+    /* ===== 헤더 상단 ===== */
+    .header-top {
+      display: grid;
+      grid-template-columns: 0.92fr 1.55fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .title-area {
+      padding-left: 2px;
+    }
+    .year-text {
+      font-family: 'Gowun Dodum', 'Pretendard', sans-serif;
+      font-size: clamp(24px, 5vw, 38px);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: 0.06em;
+      color: var(--red-main);
+      margin: 0 0 4px 2px;
+    }
+    .main-title {
+      font-family: 'Gowun Dodum', 'Pretendard', sans-serif;
+      display: inline-block;
+      font-size: clamp(19px, 4vw, 29px);
+      font-weight: 700;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+      padding: 0 6px;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+    .main-title::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 46%;
+      background: var(--beige-sub);
+      border-radius: 6px;
+      z-index: -1;
+    }
+    /* 뾰족한 다짐 말풍선 */
+    .bubble-wrap {
+      position: relative;
+      width: 100%;
+      min-height: clamp(56px, 10.5vw, 82px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2vw, 16px) clamp(18px, 3.5vw, 28px);
+    }
+    .bubble-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .resolution-input {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-family: 'Gowun Dodum', 'Pretendard', sans-serif;
+      font-size: clamp(13px, 2.5vw, 19px);
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+      line-height: 1.3;
+    }
+    .resolution-input::placeholder {
+      color: var(--ink-soft);
+      opacity: 0.65;
+    }
+    /* ===== 헤더 중간 ===== */
+    .header-mid {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: clamp(2px, 0.8vw, 6px);
+    }
+    .keyword-area {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 4px;
+    }
+    .keyword-label-row {
+      display: flex;
+      align-items: center;
+      gap: clamp(4px, 1.2vw, 10px);
+      font-size: clamp(10.5px, 2.05vw, 15px);
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 3px;
+      white-space: nowrap;
+    }
+    .keyword-label-text {
+      letter-spacing: clamp(0.08em, 0.35vw, 0.22em);
+      word-spacing: clamp(2px, 0.9vw, 8px);
+    }
+    .curly-arrow-left {
+      width: clamp(13px, 2.2vw, 18px);
+      height: clamp(16px, 2.6vw, 22px);
+      flex-shrink: 0;
+      transform: translateY(4px);
+    }
+    .curly-arrow-right {
+      width: clamp(20px, 3.2vw, 30px);
+      height: clamp(18px, 2.8vw, 26px);
+      flex-shrink: 0;
+      transform: translate(clamp(1px, 0.5vw, 4px), clamp(-10px, -1.6vw, -7px));
+    }
+    .keyword-input-wrap {
+      padding-left: clamp(12px, 2.6vw, 22px);
+      width: 100%;
+    }
+    .keyword-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: 'Pretendard', sans-serif;
+      font-size: clamp(13.5px, 2.5vw, 17.5px);
+      font-weight: 700;
+      color: var(--ink);
+      outline: none;
+      padding: 4px 2px 2px;
+    }
+    .keyword-input::placeholder {
+      color: var(--ink-soft);
+      opacity: 0.5;
+      font-weight: 500;
+    }
+    .sheep-doodle-wrap {
+      flex: 0 0 auto;
+      width: clamp(108px, 24vw, 192px);
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-end;
+      margin-bottom: -2px;
+    }
+    .sheep-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .wave-divider {
+      width: 100%;
+      height: clamp(10px, 1.8vw, 14px);
+      display: block;
+      margin-top: 0;
+      margin-bottom: clamp(12px, 2.4vw, 18px);
+    }
+    /* ===== 배터리 실행률 위젯 ===== */
+    .battery-section {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: clamp(10px, 2.6vw, 22px);
+      padding: clamp(9px, 1.8vw, 12px) clamp(12px, 2.6vw, 18px);
+      margin-bottom: clamp(12px, 2.4vw, 18px);
+      background: #FFFDF9;
+      border: 1.8px solid var(--ink);
+      border-radius: 12px;
+    }
+    .battery-label {
+      font-size: clamp(12px, 2.25vw, 15.5px);
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .battery-label-text {
+      letter-spacing: clamp(0.14em, 0.45vw, 0.28em);
+    }
+    .battery-label-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red-main);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .battery-meter-group {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: clamp(8px, 1.8vw, 14px);
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .battery-body-wrap {
+      display: flex;
+      align-items: center;
+      flex: 1 1 auto;
+      max-width: 340px;
+      min-width: 96px;
+    }
+    .battery-shell {
+      flex: 1;
+      height: clamp(22px, 4.2vw, 28px);
+      padding: 3px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 7px;
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 2.5px;
+      align-items: stretch;
+    }
+    .battery-cap {
+      width: 5px;
+      height: clamp(10px, 2vw, 13px);
+      background: var(--ink);
+      border-radius: 0 3px 3px 0;
+      margin-left: 2px;
+      flex-shrink: 0;
+    }
+    .battery-cell {
+      background: var(--beige-empty);
+      border-radius: 2.5px;
+      overflow: hidden;
+      position: relative;
+    }
+    .battery-cell-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--red-main);
+      transform-origin: left center;
+      transform: scaleX(0);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+    .battery-stats {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .battery-percent {
+      font-size: clamp(17px, 3.4vw, 23px);
+      font-weight: 800;
+      color: var(--red-main);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .battery-count {
+      font-size: clamp(11.5px, 2vw, 13.5px);
+      color: var(--ink-soft);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .battery-full-badge {
+      display: none;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FFFDF9;
+      background: var(--red-main);
+      padding: 2px 6px;
+      border-radius: 999px;
+      letter-spacing: 0;
+    }
+    .battery-section.is-full .battery-full-badge {
+      display: inline-block;
+    }
+    /* ===== 9x9 만다라트 그리드 (모든 칸 완벽 3등분 & 정중앙 정렬) ===== */
+    .mandalart-board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(6px, 1.8vw, 14px);
+      width: 100%;
+    }
+    .block-3x3 {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      aspect-ratio: 1 / 1;
+      background: #FFFDF9;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .block-lines-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .cell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(3px, 0.7vw, 6px);
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+      transition: background-color 0.18s ease;
+    }
+    .cell:hover {
+      filter: brightness(0.96);
+    }
+    .cell.is-core {
+      background-color: var(--red-soft);
+    }
+    .cell.is-core .cell-text {
+      color: var(--red-deep);
+      font-weight: 800;
+    }
+    .cell.is-sub {
+      background-color: var(--beige-sub);
+    }
+    .cell.is-sub .cell-text {
+      font-weight: 700;
+    }
+    .cell-text {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+      font-family: 'Pretendard', sans-serif;
+      font-size: clamp(9.8px, 1.98vw, 15px);
+      font-weight: 600;
+      line-height: 1.2;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      color: var(--ink);
+    }
+    .cell-text.len-med {
+      font-size: clamp(8.8px, 1.72vw, 13.4px);
+      line-height: 1.18;
+    }
+    .cell-text.len-long {
+      font-size: clamp(7.9px, 1.52vw, 12px);
+      line-height: 1.14;
+    }
+    .cell-text.is-empty {
+      color: var(--ink-soft);
+      opacity: 0.34;
+      font-weight: 500;
+      font-size: clamp(9px, 1.6vw, 12.5px);
+    }
+    /* ===== 목표 달성 빨간 동그라미 ===== */
+    .done-circle-svg {
+      position: absolute;
+      inset: 5%;
+      width: 90%;
+      height: 90%;
+      z-index: 3;
+      pointer-events: none;
+      overflow: visible;
+    }
+    .done-circle-path {
+      fill: none;
+      stroke: var(--red-main);
+      stroke-width: 5.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.88;
+      stroke-dasharray: 290;
+      stroke-dashoffset: 290;
+      transition: stroke-dashoffset 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cell.is-done .done-circle-path {
+      stroke-dashoffset: 0;
+    }
+    /* 메모가 기록된 셀의 작은 점 표시 (진행 중: 갈색 / 달성 완료: 빨강) */
+    .memo-dot {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      width: clamp(4.5px, 0.85vw, 6.5px);
+      height: clamp(4.5px, 0.85vw, 6.5px);
+      border-radius: 50%;
+      background: var(--progress-dot);
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s, background-color 0.2s;
+    }
+    .cell.has-memo .memo-dot {
+      opacity: 0.9;
+    }
+    .cell.is-done.has-memo .memo-dot {
+      background: var(--red-deep);
+    }
+    /* 영역(8칸) 전체 달성 시 소목표 칸에 작은 빨간 별 */
+    .block-star {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      font-size: clamp(8px, 1.4vw, 11px);
+      color: var(--red-main);
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.25s ease;
+    }
+    .cell.block-complete .block-star {
+      opacity: 1;
+      transform: scale(1);
+    }
+    body.edit-mode .cell:hover::after {
+      content: '✏️';
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      font-size: 9px;
+      opacity: 0.7;
+      z-index: 5;
+    }
+    .poster-footer {
+      margin-top: clamp(12px, 2.2vw, 18px);
+      text-align: center;
+      font-size: clamp(11px, 1.9vw, 13px);
+      font-weight: 600;
+      color: var(--ink-soft);
+      letter-spacing: 0.06em;
+    }
+    /* ===== 하단 안내 배너 ===== */
+    .helper-bar {
+      width: 100%;
+      max-width: 760px;
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      padding: 0 4px;
+    }
+    .helper-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .text-btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      color: var(--ink-soft);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 2px 2px;
+    }
+    .text-btn:hover { color: var(--red-main); }
+    /* ===== 공통 모달 ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 27, 20, 0.55);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--paper);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 18px 16px 16px;
+      box-shadow: 0 16px 38px rgba(43, 27, 20, 0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      color: var(--ink);
+    }
+    .modal-close {
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: #FFFDF9;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .modal-hint {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin: 0 0 12px;
+      line-height: 1.45;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .primary-btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--red-main);
+      color: #FFFDF9;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 15px;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: var(--red-deep); }
+    .secondary-btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      background: #FFFDF9;
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 13px;
+      cursor: pointer;
+    }
+    .secondary-btn:hover { background: var(--beige-sub); }
+    /* ===== 달성 날짜 & 진행 메모 입력 모달 ===== */
+    .achieve-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+    .achieve-goal-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red-deep);
+      background: var(--red-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .achieve-status-badge {
+      display: none;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .achieve-status-badge.is-done {
+      display: inline-block;
+      background: var(--red-main);
+      color: #FFFDF9;
+    }
+    .achieve-status-badge.is-progress {
+      display: inline-block;
+      background: var(--beige-sub);
+      color: var(--ink);
+      border: 1px solid var(--progress-dot);
+    }
+    .achieve-goal-name {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0 0 14px;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+      background: #FFFDF9;
+      border: 1.6px solid var(--ink);
+      border-radius: 10px;
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-input:focus,
+    .form-textarea:focus {
+      border-color: var(--red-main);
+    }
+    .form-textarea {
+      resize: vertical;
+      min-height: 110px;
+      line-height: 1.5;
+    }
+    /* ===== 기록 모아보기 모달 (전체 / 달성 / 진행 중 탭) ===== */
+    .log-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .log-tab-btn {
+      flex: 1;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: #FFFDF9;
+      color: var(--ink-soft);
+      border: 1.5px solid var(--beige-sub);
+      border-radius: 9px;
+      padding: 7px 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .log-tab-btn.active {
+      background: var(--ink);
+      color: #FFFDF9;
+      border-color: var(--ink);
+    }
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 52vh;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .log-item {
+      background: #FFFDF9;
+      border: 1.5px solid var(--beige-sub);
+      border-left: 4px solid var(--red-main);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .log-item.is-progress {
+      border-left-color: var(--progress-dot);
+    }
+    .log-item:hover {
+      background: var(--beige-empty);
+    }
+    .log-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .log-item-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+    .log-item-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red-deep);
+      background: var(--red-soft);
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-right: 5px;
+      vertical-align: 1px;
+    }
+    .log-item-state {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-right: 5px;
+      vertical-align: 1px;
+    }
+    .log-item-state.done {
+      background: var(--red-main);
+      color: #FFFDF9;
+    }
+    .log-item-state.progress {
+      background: var(--beige-sub);
+      color: var(--ink);
+    }
+    .log-item-date {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .log-item-memo {
+      font-size: 13px;
+      color: var(--ink-soft);
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-top: 4px;
+    }
+    .log-empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    /* ===== 3x3 블록 확대 편집 모달 ===== */
+    .zoom-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+    .zoom-cell {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: 1.6px solid var(--ink);
+      border-radius: 10px;
+      background: #FFFDF9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+    .zoom-cell.is-core { background: var(--red-soft); }
+    .zoom-cell.is-sub { background: var(--beige-sub); }
+    .zoom-textarea {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      resize: none;
+      text-align: center;
+      font-family: 'Pretendard', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--ink);
+      outline: none;
+      line-height: 1.28;
+      padding-top: 24%;
+    }
+    .zoom-textarea::placeholder {
+      color: var(--ink-soft);
+      opacity: 0.5;
+    }
+    .zoom-check-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-soft);
+      background: #FFFDF9;
+      color: var(--ink-soft);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      z-index: 2;
+      transition: all 0.15s;
+    }
+    .zoom-check-btn.checked {
+      background: var(--red-main);
+      color: #FFFDF9;
+      border-color: var(--red-main);
+    }
+    /* 설치 안내 모달 텍스트 */
+    .guide-box {
+      background: #FFFDF9;
+      border: 1.5px solid var(--beige-sub);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .guide-box h4 {
+      margin: 0 0 4px;
+      font-size: 15px;
+      color: var(--red-main);
+    }
+    /* 토스트 알림 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--ink);
+      color: #FFFDF9;
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 2000;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    /* 이미지 저장 시 빈 칸 힌트 & 메모 점 숨김 */
+    .capturing .cell-text.is-empty {
+      opacity: 0 !important;
+    }
+    .capturing .memo-dot {
+      opacity: 0 !important;
+    }
+  </style>
+</head>
+<body class="check-mode">
+  <!-- 상단 툴바 -->
+  <div class="toolbar">
+    <div class="mode-switch" role="tablist">
+      <button class="mode-btn active" id="btn-check-mode" type="button">⭕ 달성 체크</button>
+      <button class="mode-btn" id="btn-edit-mode" type="button">✏️ 목표 쓰기</button>
+    </div>
+    <div class="tool-actions">
+      <button class="icon-btn" id="btn-open-log" type="button">📖 기록</button>
+      <button class="icon-btn" id="btn-save-img" type="button">🖼️ 저장</button>
+      <button class="icon-btn accent-btn" id="btn-save-lockscreen" type="button">🔒 잠금화면 (9:16)</button>
+      <button class="icon-btn" id="btn-install-guide" type="button">📱 설치</button>
+    </div>
+  </div>
+
+  <!-- 메인 만다라트 포스터 -->
+  <main class="poster" id="poster-capture">
+    <!-- 상단 타이틀 + 뾰족한 다짐 말풍선 -->
+    <header class="header-top">
+      <div class="title-area">
+        <div class="year-text">2027</div>
+        <h1 class="main-title">만다라트 차트</h1>
+      </div>
+      <div class="bubble-wrap">
+        <svg class="bubble-svg" viewBox="0 0 360 95" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M 28,12 L 42,6 L 56,14 L 74,5 L 92,13 L 112,4 L 130,13 L 150,4 L 170,12 L 190,4 L 210,13 L 230,5 L 250,14 L 270,6 L 290,14 L 312,7 L 328,17 L 346,16 L 340,32 L 355,44 L 342,57 L 352,72 L 332,76 L 324,89 L 304,80 L 286,90 L 266,81 L 246,90 L 226,81 L 204,90 L 184,81 L 164,90 L 144,81 L 124,90 L 104,81 L 84,89 L 66,80 L 46,88 L 32,76 L 12,74 L 22,58 L 6,46 L 21,34 L 12,19 Z"
+            fill="var(--red-soft)"
+            stroke="var(--ink)"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <input
+          type="text"
+          id="input-resolution"
+          class="resolution-input"
+          placeholder="2027년 나의 다짐을 적어보세요"
+          maxlength="38"
+        />
+      </div>
+    </header>
+
+    <!-- 키워드 입력 영역 + 오른쪽 2027 양 일러스트 -->
+    <section class="header-mid">
+      <div class="keyword-area">
+        <div class="keyword-label-row">
+          <svg class="curly-arrow-left" viewBox="0 0 26 32" fill="none" aria-hidden="true">
+            <path d="M 18,3 C 9,5 4,14 9,19 C 13,22 15,17 11,15 C 6,13 5,23 9,28" stroke="var(--ink)" stroke-width="2.1" stroke-linecap="round" />
+            <path d="M 4,24 L 9,29 L 13,24" stroke="var(--ink)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="keyword-label-text">2027년 KEYWORD / 다짐</span>
+          <svg class="curly-arrow-right" viewBox="0 0 38 30" fill="none" aria-hidden="true">
+            <path d="M 2,25 C 12,27 23,21 21,13 C 20,9 15,11 17,15 C 19,19 29,13 33,3" stroke="var(--ink)" stroke-width="2.1" stroke-linecap="round" />
+            <path d="M 27,5 L 33,2.5 L 36,9" stroke="var(--ink)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+        <div class="keyword-input-wrap">
+          <input
+            type="text"
+            id="input-keyword"
+            class="keyword-input"
+            placeholder="성장 · 건강 · 도전 · 평온 · 감사"
+            maxlength="40"
+          />
+        </div>
+      </div>
+
+      <!-- 2027 양의 해 손그림 일러스트 -->
+      <div class="sheep-doodle-wrap" aria-hidden="true">
+        <svg class="sheep-svg" viewBox="0 0 220 76" fill="none">
+          <path d="M 22,22 L 24.5,16 L 27,22 L 33,23 L 28,27 L 29.5,33 L 24.5,29.5 L 19.5,33 L 21,27 L 16,23 Z" fill="var(--red-main)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" />
+          <path d="M 96,11 L 98,6 L 100,11 L 105,12 L 101,15 L 102.5,20 L 98,17 L 93.5,20 L 95,15 L 91,12 Z" fill="var(--beige-sub)" stroke="var(--ink)" stroke-width="1.5" stroke-linejoin="round" />
+          <path d="M 192,19 L 194.5,13 L 197,19 L 203,20 L 198,24 L 199.5,30 L 194.5,26.5 L 189.5,30 L 191,24 L 186,20 Z" fill="var(--red-main)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" />
+          <circle cx="14" cy="44" r="1.8" fill="var(--ink)" />
+          <circle cx="44" cy="12" r="1.8" fill="var(--red-main)" />
+          <circle cx="136" cy="14" r="1.8" fill="var(--ink)" />
+          <circle cx="176" cy="10" r="1.8" fill="var(--red-main)" />
+          <circle cx="208" cy="42" r="1.8" fill="var(--ink)" />
+          <!-- 왼쪽 캐릭터: 양 후드 입은 꼬마 친구 -->
+          <g transform="translate(36, 17)">
+            <ellipse cx="9" cy="17" rx="5.5" ry="3.5" transform="rotate(-28 9 17)" fill="var(--beige-sub)" stroke="var(--ink)" stroke-width="2" />
+            <ellipse cx="43" cy="17" rx="5.5" ry="3.5" transform="rotate(28 43 17)" fill="var(--beige-sub)" stroke="var(--ink)" stroke-width="2" />
+            <path d="M 14,15 C 12,8 20,5 24,9 C 27,4 35,6 36,12 C 42,13 44,21 40,26 C 43,32 39,40 34,42 L 16,42 C 10,39 8,31 12,26 C 8,21 10,16 14,15 Z" fill="var(--beige-sub)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" />
+            <ellipse cx="26" cy="24" rx="10" ry="8.5" fill="#FFFDF9" stroke="var(--ink)" stroke-width="1.8" />
+            <circle cx="22.5" cy="23.5" r="1.5" fill="var(--ink)" />
+            <circle cx="29.5" cy="23.5" r="1.5" fill="var(--ink)" />
+            <circle cx="19.8" cy="26" r="1.7" fill="var(--red-main)" opacity="0.45" />
+            <circle cx="32.2" cy="26" r="1.7" fill="var(--red-main)" opacity="0.45" />
+            <path d="M 24.5,26 Q 26,27.8 27.5,26" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" />
+            <path d="M 16,38 Q 26,42 35,38 L 35,43 Q 26,46 16,43 Z" fill="var(--red-main)" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round" />
+            <path d="M 16,43 L 15,52 Q 18,55 21,52 L 22,47 L 29,47 L 30,52 Q 33,55 36,52 L 35,43" fill="var(--beige-sub)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+          <!-- 오른쪽 메인 캐릭터: 포근한 2027 아기 양 -->
+          <g transform="translate(106, 13)">
+            <path d="M 26,9 L 23,3 L 28,6 L 31,2 L 34,6 L 39,3 L 36,9 Z" fill="var(--red-main)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" />
+            <path d="M 24,23 C 24,15 33,12 40,16 C 46,12 56,15 58,22 C 66,22 70,30 66,37 C 71,43 66,51 58,51 C 55,56 46,56 42,52 C 36,56 27,54 25,49 C 17,49 14,40 19,34 C 16,28 19,23 24,23 Z" fill="var(--sheep-wool)" stroke="var(--ink)" stroke-width="2.1" stroke-linejoin="round" />
+            <circle cx="68" cy="38" r="4.5" fill="var(--sheep-wool)" stroke="var(--ink)" stroke-width="2" />
+            <path d="M 12,23 C 9,24 7,29 10,32" fill="var(--beige-sub)" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" />
+            <ellipse cx="24" cy="29" rx="11.5" ry="10" fill="#FFFDF9" stroke="var(--ink)" stroke-width="2" />
+            <ellipse cx="36" cy="26" rx="5" ry="3" transform="rotate(24 36 26)" fill="var(--beige-sub)" stroke="var(--ink)" stroke-width="2" />
+            <path d="M 16,21 C 18,16 24,16 26,19 C 29,16 34,18 33,22 C 29,23 20,23 16,21 Z" fill="var(--sheep-wool)" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round" />
+            <circle cx="20" cy="28.5" r="1.6" fill="var(--ink)" />
+            <circle cx="27.5" cy="28.5" r="1.6" fill="var(--ink)" />
+            <circle cx="17.5" cy="31.5" r="1.8" fill="var(--red-main)" opacity="0.45" />
+            <circle cx="30" cy="31.5" r="1.8" fill="var(--red-main)" opacity="0.45" />
+            <path d="M 22,31.5 Q 23.8,33.5 25.5,31.5" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M 21,41 L 26,39.5 L 31,41 L 26,43 Z" fill="var(--red-main)" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round" />
+            <circle cx="26" cy="41" r="2" fill="var(--red-main)" stroke="var(--ink)" stroke-width="1.4" />
+            <path d="M 27,52 L 26,59 M 35,53 L 35,59 M 49,53 L 49,59 M 57,52 L 58,59" stroke="var(--ink)" stroke-width="2.3" stroke-linecap="round" />
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 물결 모양 밑줄 -->
+    <svg class="wave-divider" viewBox="0 0 700 14" preserveAspectRatio="none" aria-hidden="true">
+      <path
+        d="M 2,7 Q 12,2 22,7 T 42,7 T 62,7 T 82,7 T 102,7 T 122,7 T 142,7 T 162,7 T 182,7 T 202,7 T 222,7 T 242,7 T 262,7 T 282,7 T 302,7 T 322,7 T 342,7 T 362,7 T 382,7 T 402,7 T 422,7 T 442,7 T 462,7 T 482,7 T 502,7 T 522,7 T 542,7 T 562,7 T 582,7 T 602,7 T 622,7 T 642,7 T 662,7 T 682,7 T 698,7"
+        stroke="var(--ink)"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        fill="none"
+      />
+    </svg>
+
+    <!-- 배터리 실행률 게이지 (8×8 = 64칸 전체 기준) -->
+    <section class="battery-section" id="battery-widget" aria-label="전체 목표 실행률">
+      <span class="battery-label">
+        <span class="battery-label-dot"></span>
+        <span class="battery-label-text">2027 실행률</span>
+        <span class="battery-full-badge">완료!</span>
+      </span>
+      <div class="battery-meter-group">
+        <div class="battery-body-wrap" aria-hidden="true">
+          <div class="battery-shell" id="battery-shell"></div>
+          <div class="battery-cap"></div>
+        </div>
+        <div class="battery-stats">
+          <span class="battery-percent" id="battery-percent">0%</span>
+          <span class="battery-count" id="battery-count">(0/64)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9x9 만다라트 보드 -->
+    <section class="mandalart-board" id="mandalart-board" aria-label="2027 만다라트 차트"></section>
+    <footer class="poster-footer">2027 YEAR OF THE SHEEP · MY MANDALART</footer>
+  </main>
+
+  <!-- 하단 유틸리티 바 -->
+  <div class="helper-bar">
+    <span id="mode-tip">⭕ 목표 칸을 눌러 진행 메모를 남기거나 달성 동그라미를 칠 수 있어요.</span>
+    <div class="helper-links">
+      <button class="text-btn" id="btn-sample" type="button">예시 채우기</button>
+      <button class="text-btn" id="btn-export" type="button">백업</button>
+      <button class="text-btn" id="btn-import" type="button">복원</button>
+      <button class="text-btn" id="btn-reset" type="button">초기화</button>
+      <input type="file" id="file-import" accept=".json" style="display:none" />
+    </div>
+  </div>
+
+  <!-- 📝 진행 메모 & ⭕ 목표 달성 모달 -->
+  <div class="modal-backdrop" id="achieve-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="achieve-modal-heading">📝 기록 & ⭕ 달성</h3>
+        <button class="modal-close" id="btn-close-achieve" type="button" aria-label="닫기">×</button>
+      </div>
+      <div class="achieve-badges">
+        <span class="achieve-goal-badge" id="achieve-category">소목표</span>
+        <span class="achieve-status-badge" id="achieve-status"></span>
+      </div>
+      <p class="achieve-goal-name" id="achieve-goal-text">목표 이름</p>
+      <div class="form-group">
+        <label class="form-label" id="achieve-date-label" for="achieve-date">📅 기록 / 달성 날짜</label>
+        <input type="date" id="achieve-date" class="form-input" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="achieve-memo">📝 진행 메모 / 달성 기록 (선택)</label>
+        <textarea
+          id="achieve-memo"
+          class="form-textarea"
+          maxlength="1000"
+          placeholder="책 제목, 진행 횟수, 달성 소감 등을 자유롭게 적어두세요!&#10;(달성 전에도 메모만 먼저 저장할 수 있어요)"
+        ></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="secondary-btn" id="btn-cancel-achieve" type="button" style="display:none;">달성 취소</button>
+        <button class="secondary-btn" id="btn-save-memo-only" type="button" style="display:none;">📝 메모만 저장</button>
+        <button class="primary-btn" id="btn-confirm-achieve" type="button">⭕ 달성 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📖 기록 모아보기 모달 (전체 / 달성 / 진행 중) -->
+  <div class="modal-backdrop" id="log-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="log-modal-title">📖 2027 기록 모아보기</h3>
+        <button class="modal-close" id="btn-close-log" type="button" aria-label="닫기">×</button>
+      </div>
+      <p class="modal-hint">날짜가 빠른 순으로 정렬됩니다. 항목을 누르면 바로 메모를 이어 쓰거나 달성 완료할 수 있어요.</p>
+      <div class="log-tabs" role="tablist">
+        <button class="log-tab-btn active" id="tab-log-all" type="button" data-filter="all">전체</button>
+        <button class="log-tab-btn" id="tab-log-done" type="button" data-filter="done">⭕ 달성</button>
+        <button class="log-tab-btn" id="tab-log-progress" type="button" data-filter="progress">📝 진행 중</button>
+      </div>
+      <div class="log-list" id="log-list"></div>
+      <div class="modal-footer">
+        <button class="primary-btn" id="btn-ok-log" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3x3 블록 확대 편집 모달 -->
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-block-title">블록 편집</h3>
+        <button class="modal-close" id="btn-close-edit" type="button" aria-label="닫기">×</button>
+      </div>
+      <p class="modal-hint" id="modal-block-hint">글씨를 자유롭게 작성하세요. 오른쪽 위 ○ 버튼으로 빠르게 달성 체크할 수도 있어요.</p>
+      <div class="zoom-grid" id="zoom-grid"></div>
+      <div class="modal-footer">
+        <button class="primary-btn" id="btn-done-edit" type="button">저장하고 닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 📱 휴대폰 홈 화면 바로가기 설치 안내 모달 -->
+  <div class="modal-backdrop" id="guide-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">📱 휴대폰 홈 화면 설치하기</h3>
+        <button class="modal-close" id="btn-close-guide" type="button" aria-label="닫기">×</button>
+      </div>
+      <div class="guide-box">
+        <h4>🍎 아이폰 (Safari)</h4>
+        1. 아래쪽 가운데 <strong>공유 버튼 (□↑)</strong> 터치<br />
+        2. <strong>[홈 화면에 추가]</strong> 선택 → 완료!
+      </div>
+      <div class="guide-box">
+        <h4>🤖 안드로이드 (Chrome / 삼성인터넷)</h4>
+        1. 오른쪽 위 <strong>메뉴 (⋮ 또는 ≡)</strong> 터치<br />
+        2. <strong>[홈 화면에 추가]</strong> 또는 <strong>[앱 설치]</strong> 선택!
+      </div>
+      <p class="modal-hint">
+        ※ 작성한 목표와 달성 날짜·메모는 현재 휴대폰에 자동 저장됩니다. 아래쪽 <strong>[백업]</strong> 버튼으로 안전하게 저장해둘 수도 있어요.
+      </p>
+      <div class="modal-footer">
+        <button class="primary-btn" id="btn-ok-guide" type="button">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">저장되었어요!</div>
+
+  <script>
+    const STORAGE_KEY = 'mandalart_2027_sheep_v2';
+    const SUB_POSITIONS = [0, 1, 2, 3, 5, 6, 7, 8]; // 4번은 정중앙
+    const TOTAL_ACTION_CELLS = 64; // 가운데 칸 제외 8칸 × 8개 블록 = 64칸 전체 기준
+
+    function createEmptyState() {
+      const actions = {};
+      SUB_POSITIONS.forEach((b) => {
+        actions[b] = {};
+        SUB_POSITIONS.forEach((c) => {
+          actions[b][c] = '';
+        });
+      });
+      return {
+        resolution: '',
+        keyword: '',
+        coreGoal: '2027',
+        subGoals: { 0: '', 1: '', 2: '', 3: '', 5: '', 6: '', 7: '', 8: '' },
+        actions,
+        checked: {}
+      };
+    }
+
+    let state = loadState();
+    let mode = 'check'; // 'check' | 'edit'
+    let activeEditBlock = null;
+    let activeAchieveTarget = null;
+    let activeLogFilter = 'all'; // 'all' | 'done' | 'progress'
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mandalart_2027_sheep_v1');
+        if (!raw) return createEmptyState();
+        const parsed = JSON.parse(raw);
+        return { ...createEmptyState(), ...parsed };
+      } catch (e) {
+        return createEmptyState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('저장 실패:', e);
+      }
+    }
+
+    function getTodayString() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return '날짜 미기록';
+      return dateStr.replace(/-/g, '.');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove('show'), 2300);
+    }
+
+    // ===== 셀 값 읽기 / 쓰기 =====
+    function getCellValue(b, c) {
+      if (b === 4 && c === 4) return state.coreGoal;
+      if (b === 4 && c !== 4) return state.subGoals[c] || '';
+      if (b !== 4 && c === 4) return state.subGoals[b] || '';
+      return (state.actions[b] && state.actions[b][c]) || '';
+    }
+
+    function setCellValue(b, c, val) {
+      const trimmed = val.trim();
+      if (b === 4 && c === 4) {
+        state.coreGoal = trimmed || '2027';
+      } else if (b === 4 && c !== 4) {
+        state.subGoals[c] = trimmed;
+      } else if (b !== 4 && c === 4) {
+        state.subGoals[b] = trimmed;
+      } else {
+        if (!state.actions[b]) state.actions[b] = {};
+        state.actions[b][c] = trimmed;
+      }
+      saveState();
+    }
+
+    function isActionCell(b, c) {
+      return b !== 4 && c !== 4;
+    }
+
+    // 달성(done: true) 또는 진행 중 메모(done: false, memo 있음) 모두 반환
+    function getCellRecord(b, c) {
+      const raw = state.checked[`${b}-${c}`];
+      if (!raw) return null;
+      if (raw === true) return { done: true, date: '', memo: '' };
+      if (typeof raw === 'object') {
+        const done = Boolean(raw.done);
+        const memo = (raw.memo || '').trim();
+        if (!done && !memo) return null;
+        return { done, date: raw.date || '', memo };
+      }
+      return null;
+    }
+
+    function isCellChecked(b, c) {
+      const rec = getCellRecord(b, c);
+      return Boolean(rec && rec.done);
+    }
+
+    function setCellRecord(b, c, record) {
+      const key = `${b}-${c}`;
+      const memo = record && record.memo ? record.memo.trim() : '';
+      const done = Boolean(record && record.done);
+      const shouldKeep = done || memo.length > 0;
+
+      if (shouldKeep) {
+        state.checked[key] = {
+          done,
+          date: record.date || '',
+          memo
+        };
+      } else {
+        delete state.checked[key];
+      }
+
+      if (b === 4 && c !== 4) {
+        const twinKey = `${c}-4`;
+        if (shouldKeep) state.checked[twinKey] = { ...state.checked[key] };
+        else delete state.checked[twinKey];
+      } else if (b !== 4 && c === 4) {
+        const twinKey = `4-${b}`;
+        if (shouldKeep) state.checked[twinKey] = { ...state.checked[key] };
+        else delete state.checked[twinKey];
+      }
+      saveState();
+    }
+
+    // ===== 진한 갈색 격자선 SVG =====
+    function createSketchGridSVG(seed) {
+      const s = (seed % 3) - 1;
+      return `
+        <svg class="block-lines-svg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M 3,3 Q 150,${2 + s * 0.6} 297,3 M 297,3 Q ${298 - s * 0.6},150 297,297 M 297,297 Q 150,${298 + s * 0.6} 3,297 M 3,297 Q ${2 + s * 0.6},150 3,3"
+            fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-dasharray="52 2.5 64 2 56 2.5 68 2" />
+          <path d="M 100,4 L 100,296 M 200,4 L 200,296"
+            fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="42 2 56 2.5 48 2" />
+          <path d="M 4,100 L 296,100 M 4,200 L 296,200"
+            fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="44 2 58 2.5 46 2" />
+        </svg>
+      `;
+    }
+
+    // ===== 목표 달성 빨간 동그라미 SVG =====
+    function createCircleSVG(b, c) {
+      const angle = ((b * 7 + c * 13) % 20) - 10;
+      return `
+        <svg class="done-circle-svg" viewBox="0 0 100 100" style="transform: rotate(${angle}deg)" aria-hidden="true">
+          <path class="done-circle-path"
+            d="M 52,13 C 77,11 91,31 88,54 C 86,77 67,89 45,87 C 21,85 10,66 13,43 C 16,21 35,10 60,16" />
+        </svg>
+      `;
+    }
+
+    function isOuterBlockComplete(b) {
+      if (b === 4) return false;
+      return SUB_POSITIONS.every((c) => isCellChecked(b, c));
+    }
+
+    // ===== 만다라트 보드 렌더링 =====
+    function renderBoard() {
+      const board = document.getElementById('mandalart-board');
+      board.innerHTML = '';
+
+      for (let b = 0; b < 9; b++) {
+        const blockEl = document.createElement('div');
+        blockEl.className = 'block-3x3';
+
+        for (let c = 0; c < 9; c++) {
+          const cellEl = document.createElement('div');
+          cellEl.className = 'cell';
+          cellEl.dataset.b = b;
+          cellEl.dataset.c = c;
+
+          if (b === 4 && c === 4) {
+            cellEl.classList.add('is-core');
+          } else if (b === 4 || c === 4) {
+            cellEl.classList.add('is-sub');
+            const targetBlock = b === 4 ? c : b;
+            if (isOuterBlockComplete(targetBlock)) {
+              cellEl.classList.add('block-complete');
+            }
+          }
+
+          const record = getCellRecord(b, c);
+          if (record) {
+            if (record.done) cellEl.classList.add('is-done');
+            if (record.memo) cellEl.classList.add('has-memo');
+          }
+
+          const val = getCellValue(b, c);
+          const textEl = document.createElement('span');
+          textEl.className = 'cell-text';
+          if (!val) {
+            textEl.classList.add('is-empty');
+            textEl.textContent = (b === 4 && c !== 4) ? '소목표' : (b !== 4 && c === 4) ? '소목표' : '+';
+          } else {
+            textEl.textContent = val;
+            if (val.length > 16) textEl.classList.add('len-long');
+            else if (val.length > 9) textEl.classList.add('len-med');
+          }
+          cellEl.appendChild(textEl);
+          cellEl.insertAdjacentHTML('beforeend', createCircleSVG(b, c));
+
+          const memoDot = document.createElement('span');
+          memoDot.className = 'memo-dot';
+          cellEl.appendChild(memoDot);
+
+          if (b === 4 || c === 4) {
+            const star = document.createElement('span');
+            star.className = 'block-star';
+            star.textContent = '★';
+            cellEl.appendChild(star);
+          }
+
+          cellEl.addEventListener('click', () => handleCellClick(b, c));
+          blockEl.appendChild(cellEl);
+        }
+
+        blockEl.insertAdjacentHTML('beforeend', createSketchGridSVG(b));
+        board.appendChild(blockEl);
+      }
+
+      updateBattery();
+    }
+
+    function refreshCellUI(b, c) {
+      const syncTargets = [[b, c]];
+      if (b === 4 && c !== 4) syncTargets.push([c, 4]);
+      else if (b !== 4 && c === 4) syncTargets.push([4, b]);
+
+      syncTargets.forEach(([tb, tc]) => {
+        const el = document.querySelector(`.cell[data-b="${tb}"][data-c="${tc}"]`);
+        if (!el) return;
+        const rec = getCellRecord(tb, tc);
+        el.classList.toggle('is-done', Boolean(rec && rec.done));
+        el.classList.toggle('has-memo', Boolean(rec && rec.memo));
+      });
+      updateSubStarsAndBattery();
+    }
+
+    function handleCellClick(b, c) {
+      if (mode === 'edit') {
+        openBlockEditor(b, c);
+        return;
+      }
+      const val = getCellValue(b, c);
+      if (!val) {
+        openBlockEditor(b, c);
+        return;
+      }
+      openAchieveModal(b, c);
+    }
+
+    // ===== 📝 진행 메모 & ⭕ 달성 기록 모달 =====
+    function openAchieveModal(b, c) {
+      activeAchieveTarget = { b, c };
+      const val = getCellValue(b, c);
+      const record = getCellRecord(b, c);
+      const isDone = Boolean(record && record.done);
+      const hasMemo = Boolean(record && record.memo);
+
+      let categoryLabel = '핵심 목표';
+      if (b === 4 && c !== 4) categoryLabel = '소목표';
+      else if (b !== 4 && c === 4) categoryLabel = '소목표';
+      else if (b !== 4 && c !== 4) categoryLabel = getCellValue(b, 4) || `영역 ${SUB_POSITIONS.indexOf(b) + 1}`;
+
+      document.getElementById('achieve-category').textContent = categoryLabel;
+      document.getElementById('achieve-goal-text').textContent = val;
+
+      const statusBadge = document.getElementById('achieve-status');
+      statusBadge.className = 'achieve-status-badge';
+      if (isDone) {
+        statusBadge.textContent = '⭕ 달성 완료';
+        statusBadge.classList.add('is-done');
+      } else if (hasMemo) {
+        statusBadge.textContent = '📝 진행 중';
+        statusBadge.classList.add('is-progress');
+      } else {
+        statusBadge.textContent = '';
+      }
+
+      const dateLabel = document.getElementById('achieve-date-label');
+      const dateInput = document.getElementById('achieve-date');
+      const memoInput = document.getElementById('achieve-memo');
+      const cancelBtn = document.getElementById('btn-cancel-achieve');
+      const memoOnlyBtn = document.getElementById('btn-save-memo-only');
+      const confirmBtn = document.getElementById('btn-confirm-achieve');
+      const heading = document.getElementById('achieve-modal-heading');
+
+      dateInput.value = (record && record.date) ? record.date : getTodayString();
+      memoInput.value = (record && record.memo) ? record.memo : '';
+
+      if (isDone) {
+        heading.textContent = '⭕ 달성 기록 수정';
+        dateLabel.textContent = '📅 달성 날짜';
+        cancelBtn.style.display = 'inline-block';
+        memoOnlyBtn.style.display = 'none';
+        confirmBtn.textContent = '기록 저장';
+      } else {
+        heading.textContent = hasMemo ? '📝 진행 중 기록 / 달성' : '📝 기록 & ⭕ 달성';
+        dateLabel.textContent = '📅 기록 / 달성 날짜';
+        cancelBtn.style.display = 'none';
+        memoOnlyBtn.style.display = 'inline-block';
+        confirmBtn.textContent = '⭕ 달성 완료';
+      }
+
+      document.getElementById('achieve-modal').classList.add('open');
+    }
+
+    function closeAchieveModal() {
+      document.getElementById('achieve-modal').classList.remove('open');
+      activeAchieveTarget = null;
+    }
+
+    function saveMemoOnly() {
+      if (!activeAchieveTarget) return;
+      const { b, c } = activeAchieveTarget;
+      const date = document.getElementById('achieve-date').value || getTodayString();
+      const memo = document.getElementById('achieve-memo').value.trim();
+
+      if (!memo) {
+        setCellRecord(b, c, null);
+        closeAchieveModal();
+        refreshCellUI(b, c);
+        showToast('메모를 비웠어요.');
+        return;
+      }
+
+      setCellRecord(b, c, { done: false, date, memo });
+      closeAchieveModal();
+      refreshCellUI(b, c);
+      showToast('진행 중 메모를 저장했어요! 📝');
+    }
+
+    function confirmAchieve() {
+      if (!activeAchieveTarget) return;
+      const { b, c } = activeAchieveTarget;
+      const wasDone = isCellChecked(b, c);
+      const date = document.getElementById('achieve-date').value || getTodayString();
+      const memo = document.getElementById('achieve-memo').value.trim();
+
+      setCellRecord(b, c, { done: true, date, memo });
+      closeAchieveModal();
+      setTimeout(() => {
+        refreshCellUI(b, c);
+      }, 40);
+      showToast(wasDone ? '달성 기록이 수정되었어요!' : '목표 달성을 축하해요! ⭕');
+    }
+
+    function cancelAchieve() {
+      if (!activeAchieveTarget) return;
+      const { b, c } = activeAchieveTarget;
+      const date = document.getElementById('achieve-date').value || getTodayString();
+      const memo = document.getElementById('achieve-memo').value.trim();
+
+      if (memo) {
+        setCellRecord(b, c, { done: false, date, memo });
+        showToast('달성을 취소했어요. (적어둔 메모는 그대로 남아요)');
+      } else {
+        setCellRecord(b, c, null);
+        showToast('달성 체크를 취소했어요.');
+      }
+      closeAchieveModal();
+      refreshCellUI(b, c);
+    }
+
+    // ===== 📖 기록 모아보기 모달 (날짜 빠른 순 + 전체/달성/진행 중 탭) =====
+    function collectAllLogs() {
+      const items = [];
+      SUB_POSITIONS.forEach((b) => {
+        const subName = getCellValue(b, 4) || `영역 ${SUB_POSITIONS.indexOf(b) + 1}`;
+        SUB_POSITIONS.forEach((c) => {
+          const rec = getCellRecord(b, c);
+          if (rec) {
+            items.push({
+              b,
+              c,
+              subName,
+              goal: getCellValue(b, c) || '(제목 없음)',
+              done: rec.done,
+              date: rec.date || '',
+              memo: rec.memo || ''
+            });
+          }
+        });
+      });
+
+      // 소목표나 핵심목표에 직접 남긴 기록이 있을 경우에도 누락 없이 표시
+      SUB_POSITIONS.forEach((c) => {
+        const rec = getCellRecord(4, c);
+        if (rec) {
+          items.push({
+            b: 4,
+            c,
+            subName: '소목표',
+            goal: getCellValue(4, c) || `영역 ${SUB_POSITIONS.indexOf(c) + 1}`,
+            done: rec.done,
+            date: rec.date || '',
+            memo: rec.memo || ''
+          });
+        }
+      });
+      const coreRec = getCellRecord(4, 4);
+      if (coreRec) {
+        items.push({
+          b: 4,
+          c: 4,
+          subName: '핵심 목표',
+          goal: getCellValue(4, 4) || '2027',
+          done: coreRec.done,
+          date: coreRec.date || '',
+          memo: coreRec.memo || ''
+        });
+      }
+
+      // 날짜가 빠른 것부터 정렬 (날짜 미기록은 맨 아래)
+      items.sort((a, b) => (a.date || '9999-99-99').localeCompare(b.date || '9999-99-99'));
+      return items;
+    }
+
+    function renderLogList() {
+      const listEl = document.getElementById('log-list');
+      const allItems = collectAllLogs();
+      const doneItems = allItems.filter((it) => it.done);
+      const progressItems = allItems.filter((it) => !it.done);
+
+      document.getElementById('tab-log-all').textContent = `전체 (${allItems.length})`;
+      document.getElementById('tab-log-done').textContent = `⭕ 달성 (${doneItems.length})`;
+      document.getElementById('tab-log-progress').textContent = `📝 진행 중 (${progressItems.length})`;
+
+      document.querySelectorAll('.log-tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filter === activeLogFilter);
+      });
+
+      const filtered =
+        activeLogFilter === 'done'
+          ? doneItems
+          : activeLogFilter === 'progress'
+            ? progressItems
+            : allItems;
+
+      if (filtered.length === 0) {
+        const emptyMsg =
+          activeLogFilter === 'done'
+            ? '아직 달성 완료한 목표가 없어요.<br />목표 칸을 눌러 첫 번째 ⭕ 동그라미를 남겨보세요!'
+            : activeLogFilter === 'progress'
+              ? '진행 중인 메모가 없어요.<br />책 제목이나 진행 횟수를 미리 메모해둘 수 있어요!'
+              : '아직 남긴 기록이 없어요.<br />목표 칸을 눌러 진행 메모나 달성 기록을 남겨보세요!';
+        listEl.innerHTML = `<div class="log-empty">${emptyMsg}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      filtered.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'log-item' + (item.done ? '' : ' is-progress');
+        const stateTag = item.done
+          ? `<span class="log-item-state done">⭕ 달성</span>`
+          : `<span class="log-item-state progress">📝 진행 중</span>`;
+
+        row.innerHTML = `
+          <div class="log-item-top">
+            <div class="log-item-title">
+              ${stateTag}<span class="log-item-sub">${escapeHtml(item.subName)}</span>${escapeHtml(item.goal)}
+            </div>
+            <span class="log-item-date">${formatDisplayDate(item.date)}</span>
+          </div>
+          ${item.memo ? `<div class="log-item-memo">${escapeHtml(item.memo)}</div>` : ''}
+        `;
+        row.addEventListener('click', () => {
+          document.getElementById('log-modal').classList.remove('open');
+          openAchieveModal(item.b, item.c);
+        });
+        listEl.appendChild(row);
+      });
+    }
+
+    function openLogModal() {
+      renderLogList();
+      document.getElementById('log-modal').classList.add('open');
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function updateSubStarsAndBattery() {
+      SUB_POSITIONS.forEach((b) => {
+        const complete = isOuterBlockComplete(b);
+        const c1 = document.querySelector(`.cell[data-b="${b}"][data-c="4"]`);
+        const c2 = document.querySelector(`.cell[data-b="4"][data-c="${b}"]`);
+        if (c1) c1.classList.toggle('block-complete', complete);
+        if (c2) c2.classList.toggle('block-complete', complete);
+      });
+      updateBattery();
+    }
+
+    // ===== 배터리 실행률 (64칸 전체 기준, 달성 완료만 카운트) =====
+    function initBatteryBars() {
+      const shell = document.getElementById('battery-shell');
+      shell.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'battery-cell';
+        const fill = document.createElement('div');
+        fill.className = 'battery-cell-fill';
+        fill.id = `bat-fill-${i}`;
+        cell.appendChild(fill);
+        shell.appendChild(cell);
+      }
+    }
+
+    function updateBattery() {
+      let doneCount = 0;
+      SUB_POSITIONS.forEach((b) => {
+        SUB_POSITIONS.forEach((c) => {
+          if (isCellChecked(b, c)) doneCount++;
+        });
+      });
+
+      const exactPct = (doneCount / TOTAL_ACTION_CELLS) * 100;
+      const pct = Math.round(exactPct);
+
+      document.getElementById('battery-percent').textContent = `${pct}%`;
+      document.getElementById('battery-count').textContent = `(${doneCount}/${TOTAL_ACTION_CELLS})`;
+
+      const widget = document.getElementById('battery-widget');
+      widget.classList.toggle('is-full', doneCount === TOTAL_ACTION_CELLS);
+
+      let fillColor = '#D97B6C';
+      if (pct >= 75) fillColor = '#B02A24';
+      else if (pct >= 40) fillColor = '#C43B34';
+
+      const exactBars = exactPct / 10;
+      for (let i = 0; i < 10; i++) {
+        const fill = document.getElementById(`bat-fill-${i}`);
+        if (!fill) continue;
+        fill.style.backgroundColor = fillColor;
+        const ratio = Math.max(0, Math.min(1, exactBars - i));
+        fill.style.transform = `scaleX(${ratio.toFixed(3)})`;
+      }
+    }
+
+    // ===== 3x3 블록 확대 편집 모달 =====
+    function openBlockEditor(b, focusCell = null) {
+      activeEditBlock = b;
+      const modal = document.getElementById('edit-modal');
+      const titleEl = document.getElementById('modal-block-title');
+      const hintEl = document.getElementById('modal-block-hint');
+      const grid = document.getElementById('zoom-grid');
+
+      if (b === 4) {
+        titleEl.textContent = '핵심 목표 & 8가지 소목표';
+        hintEl.textContent = '가운데 핵심 목표와 주변 8개 소목표를 적어보세요. 바깥쪽 블록에도 자동으로 채워집니다.';
+      } else {
+        const subName = getCellValue(b, 4) || `영역 ${SUB_POSITIONS.indexOf(b) + 1}`;
+        titleEl.textContent = `[${subName}] 세부 목표`;
+        hintEl.textContent = '가운데 소목표를 이루기 위한 8가지 실천 목표를 적어보세요.';
+      }
+
+      grid.innerHTML = '';
+      for (let c = 0; c < 9; c++) {
+        const zCell = document.createElement('div');
+        zCell.className = 'zoom-cell';
+        if (b === 4 && c === 4) zCell.classList.add('is-core');
+        else if (b === 4 || c === 4) zCell.classList.add('is-sub');
+
+        const textarea = document.createElement('textarea');
+        textarea.className = 'zoom-textarea';
+        textarea.value = getCellValue(b, c);
+        textarea.placeholder = (b === 4 && c === 4) ? '2027' : (b === 4 || c === 4) ? '소목표' : '실천 목표';
+        textarea.maxLength = 34;
+
+        textarea.addEventListener('input', (e) => {
+          setCellValue(b, c, e.target.value);
+          if (b !== 4 && c === 4) {
+            const name = e.target.value.trim() || `영역 ${SUB_POSITIONS.indexOf(b) + 1}`;
+            titleEl.textContent = `[${name}] 세부 목표`;
+          }
+        });
+        zCell.appendChild(textarea);
+
+        if (isActionCell(b, c)) {
+          const chkBtn = document.createElement('button');
+          chkBtn.type = 'button';
+          const checkedNow = isCellChecked(b, c);
+          chkBtn.className = 'zoom-check-btn' + (checkedNow ? ' checked' : '');
+          chkBtn.textContent = checkedNow ? 'O' : '';
+          chkBtn.title = '빠른 달성 체크';
+
+          chkBtn.addEventListener('click', () => {
+            if (!textarea.value.trim()) {
+              showToast('먼저 목표를 적어주세요!');
+              textarea.focus();
+              return;
+            }
+            const prev = getCellRecord(b, c);
+            if (isCellChecked(b, c)) {
+              if (prev && prev.memo) {
+                setCellRecord(b, c, { done: false, date: prev.date, memo: prev.memo });
+              } else {
+                setCellRecord(b, c, null);
+              }
+              chkBtn.classList.remove('checked');
+              chkBtn.textContent = '';
+            } else {
+              setCellRecord(b, c, {
+                done: true,
+                date: (prev && prev.date) || getTodayString(),
+                memo: (prev && prev.memo) || ''
+              });
+              chkBtn.classList.add('checked');
+              chkBtn.textContent = 'O';
+            }
+          });
+          zCell.appendChild(chkBtn);
+        }
+
+        grid.appendChild(zCell);
+        if (focusCell === c) {
+          setTimeout(() => textarea.focus(), 60);
+        }
+      }
+
+      modal.classList.add('open');
+    }
+
+    function closeBlockEditor() {
+      document.getElementById('edit-modal').classList.remove('open');
+      activeEditBlock = null;
+      renderBoard();
+    }
+
+    // ===== 모드 전환 =====
+    function setMode(newMode) {
+      mode = newMode;
+      document.body.classList.toggle('edit-mode', mode === 'edit');
+      document.body.classList.toggle('check-mode', mode === 'check');
+      document.getElementById('btn-check-mode').classList.toggle('active', mode === 'check');
+      document.getElementById('btn-edit-mode').classList.toggle('active', mode === 'edit');
+      document.getElementById('mode-tip').textContent =
+        mode === 'check'
+          ? '⭕ 목표 칸을 눌러 진행 메모를 남기거나 달성 동그라미를 칠 수 있어요.'
+          : '✏️ 수정하고 싶은 칸을 누르면 3×3 확대 창에서 편하게 쓸 수 있어요.';
+    }
+
+    // ===== 🖼️ 차트 원본 이미지 저장 =====
+    async function saveAsImage() {
+      if (typeof html2canvas === 'undefined') {
+        showToast('이미지 저장 기능을 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
+        return;
+      }
+      showToast('이미지를 저장하는 중입니다...');
+      const poster = document.getElementById('poster-capture');
+      poster.classList.add('capturing');
+      try {
+        const canvas = await html2canvas(poster, {
+          scale: 2.8,
+          backgroundColor: '#FBF6EE',
+          useCORS: true
+        });
+        const link = document.createElement('a');
+        link.download = '2027_양의해_만다라트.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('차트 이미지 저장 완료!');
+      } catch (e) {
+        showToast('이미지 저장에 실패했어요.');
+      } finally {
+        poster.classList.remove('capturing');
+      }
+    }
+
+    // ===== 🔒 9:16 핸드폰 잠금화면 비율 이미지 저장 =====
+    async function saveAsLockscreen() {
+      if (typeof html2canvas === 'undefined') {
+        showToast('이미지 저장 기능을 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
+        return;
+      }
+      showToast('9:16 잠금화면 이미지 만드는 중... 🔒');
+      const poster = document.getElementById('poster-capture');
+      poster.classList.add('capturing');
+      try {
+        const posterCanvas = await html2canvas(poster, {
+          scale: 3,
+          backgroundColor: '#FBF6EE',
+          useCORS: true
+        });
+        const W = 1440;
+        const H = 2560;
+        const lockCanvas = document.createElement('canvas');
+        lockCanvas.width = W;
+        lockCanvas.height = H;
+        const ctx = lockCanvas.getContext('2d');
+
+        ctx.fillStyle = '#EFE6D8';
+        ctx.fillRect(0, 0, W, H);
+
+        const topSafe = 550;
+        const bottomSafe = 155;
+        const sidePad = 42;
+        const maxW = W - sidePad * 2;
+        const maxH = H - topSafe - bottomSafe;
+        const scale = Math.min(maxW / posterCanvas.width, maxH / posterCanvas.height);
+        const drawW = posterCanvas.width * scale;
+        const drawH = posterCanvas.height * scale;
+        const drawX = (W - drawW) / 2;
+        const drawY = topSafe + (maxH - drawH) / 2;
+        const radius = 34;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(62, 38, 28, 0.14)';
+        ctx.shadowBlur = 36;
+        ctx.shadowOffsetY = 14;
+        drawRoundedRect(ctx, drawX, drawY, drawW, drawH, radius);
+        ctx.fillStyle = '#FBF6EE';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        drawRoundedRect(ctx, drawX, drawY, drawW, drawH, radius);
+        ctx.clip();
+        ctx.drawImage(posterCanvas, drawX, drawY, drawW, drawH);
+        ctx.restore();
+
+        ctx.save();
+        drawRoundedRect(ctx, drawX, drawY, drawW, drawH, radius);
+        ctx.strokeStyle = 'rgba(62, 38, 28, 0.25)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+
+        const link = document.createElement('a');
+        link.download = '2027_만다라트_잠금화면_9x16.png';
+        link.href = lockCanvas.toDataURL('image/png');
+        link.click();
+        showToast('9:16 잠금화면 이미지 저장 완료! 🔒');
+      } catch (e) {
+        console.error(e);
+        showToast('잠금화면 저장에 실패했어요.');
+      } finally {
+        poster.classList.remove('capturing');
+      }
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // ===== 예시 데이터 채우기 =====
+    function fillSampleData() {
+      if (!confirm('2027년 예시 목표로 채워볼까요? (현재 내용은 덮어씌워집니다)')) return;
+      state.resolution = '나를 믿고 단단하고 따뜻하게 나아가기';
+      state.keyword = '성장 · 건강 · 도전 · 평온 · 감사';
+      state.coreGoal = '2027';
+      state.subGoals = {
+        0: '여가', 1: '운동', 2: '커리어',
+        3: '일상', 5: '공부',
+        6: '독서', 7: '자산', 8: '건강'
+      };
+      state.actions = {
+        0: { 0: '독립서점 여행', 1: '뜨개질 도전', 2: '제주 한달살기', 3: '전시회 6번', 5: '가족 여행', 6: '친구 홈파티', 7: '사진첩 만들기', 8: '계절 피크닉' },
+        1: { 0: '10K 마라톤', 1: '주 3회 러닝', 2: '필라테스 50회', 3: '매일 스트레칭', 5: '등산 4회', 6: '만보 걷기', 7: '바른 자세', 8: '스쿼트 챌린지' },
+        2: { 0: '포트폴리오 정리', 1: '사이드 프로젝트', 2: '컨퍼런스 참석', 3: '업무 회고록', 5: '자격증 취득', 6: '멘토링 참여', 7: '발표 도전', 8: '이력서 업데이트' },
+        3: { 0: '매일 감사일기', 1: '기상 후 물한잔', 2: '주 1회 방 정리', 3: '미루지 않기', 5: '매일 산책 20분', 6: '자기전 폰 끄기', 7: '블로그 주 1글', 8: '아침 루틴 지키기' },
+        5: { 0: '매일 영어 15분', 1: 'AI 툴 마스터', 2: '원데이 클래스', 3: '온라인 강의 완강', 5: '뉴스레터 읽기', 6: '코딩 공부', 7: '스터디 모임', 8: '필기 노트 정리' },
+        6: { 0: '연간 10권 읽기', 1: '고전 5권 도전', 2: '독서노트 기록', 3: '서평 10편 쓰기', 5: '독서 모임 참여', 6: '인문학 5권', 7: '경제서적 5권', 8: '좋아하는 작가 전집' },
+        7: { 0: '매달 자동 저축', 1: '가계부 쓰기', 2: '비상금 모으기', 3: '충동소비 줄이기', 5: '배달앱 주 1회', 6: '경제뉴스 보기', 7: '소액 투자 공부', 8: '연말정산 챙기기' },
+        8: { 0: '7시간 수면', 1: '물 1.5L 마시기', 2: '건강검진 받기', 3: '야식 줄이기', 5: '영양제 챙기기', 6: '치과 정기검진', 7: '하루 한끼 채소', 8: '마음 챙김 명상' }
+      };
+      state.checked = {
+        '3-1': { done: true, date: '2027-01-10', memo: '아침 미지근한 물 한 잔 습관화!' },
+        '0-0': { done: true, date: '2027-01-18', memo: '연남동 독립서점 3곳 투어 완료!' },
+        '7-0': { done: true, date: '2027-01-25', memo: '자동이체 적금 개설 완료' },
+        '3-0': { done: true, date: '2027-01-31', memo: '1월 한 달 감사일기 빠짐없이 작성' },
+        '1-1': { done: true, date: '2027-02-05', memo: '한강 러닝 주 3회 한 달 연속 성공' },
+        '2-0': { done: true, date: '2027-02-20', memo: '노션 포트폴리오 리뉴얼 끝' },
+        '5-0': { done: true, date: '2027-03-02', memo: '스픽 30일 챌린지 달성' },
+        '8-2': { done: true, date: '2027-03-08', memo: '종합건강검진 모두 정상!' },
+        '6-0': { done: false, date: '2027-03-14', memo: '1. 모순 - 양귀자\n2. 데미안 - 헤르만 헤세\n3. 물고기는 존재하지 않는다 (읽는 중)' }
+      };
+      saveState();
+      syncHeaderInputs();
+      renderBoard();
+      showToast('예시 목표와 진행/달성 기록을 채웠어요!');
+    }
+
+    // ===== 홈 화면 바로가기용 베이지 & 빨강 & 갈색 양 아이콘 생성 =====
+    function generateAppIcon() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 180;
+      canvas.height = 180;
+      const ctx = canvas.getContext('2d');
+      const bg = '#EFE1CC';
+      const ink = '#3E261C';
+      const red = '#C43B34';
+
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 180, 180);
+      ctx.fillStyle = '#FFFDF9';
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 6;
+      const puffs = [[65, 70, 26], [90, 60, 28], [115, 70, 26], [124, 94, 24], [110, 116, 25], [70, 116, 25], [56, 94, 24]];
+      puffs.forEach(([x, y, r]) => {
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+      ctx.beginPath();
+      ctx.arc(90, 92, 34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#E5D2B8';
+      ctx.beginPath(); ctx.ellipse(54, 90, 13, 8, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(126, 90, 13, 8, 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#FFFDF9';
+      ctx.beginPath(); ctx.ellipse(90, 96, 28, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = ink;
+      ctx.beginPath(); ctx.arc(80, 94, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(100, 94, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(196, 59, 52, 0.35)';
+      ctx.beginPath(); ctx.arc(72, 100, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(108, 100, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = ink;
+      ctx.beginPath(); ctx.arc(90, 100, 5, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+      ctx.fillStyle = red;
+      ctx.font = '800 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('2027', 90, 162);
+
+      const url = canvas.toDataURL('image/png');
+      document.getElementById('dynamic-favicon').href = url;
+      document.getElementById('dynamic-apple-icon').href = url;
+    }
+
+    function syncHeaderInputs() {
+      document.getElementById('input-resolution').value = state.resolution || '';
+      document.getElementById('input-keyword').value = state.keyword || '';
+    }
+
+    // ===== 초기화 =====
+    function init() {
+      initBatteryBars();
+      generateAppIcon();
+      syncHeaderInputs();
+      renderBoard();
+
+      document.getElementById('input-resolution').addEventListener('input', (e) => {
+        state.resolution = e.target.value;
+        saveState();
+      });
+      document.getElementById('input-keyword').addEventListener('input', (e) => {
+        state.keyword = e.target.value;
+        saveState();
+      });
+
+      document.getElementById('btn-check-mode').addEventListener('click', () => setMode('check'));
+      document.getElementById('btn-edit-mode').addEventListener('click', () => setMode('edit'));
+
+      // 달성 & 메모 모달 이벤트
+      document.getElementById('btn-close-achieve').addEventListener('click', closeAchieveModal);
+      document.getElementById('btn-save-memo-only').addEventListener('click', saveMemoOnly);
+      document.getElementById('btn-confirm-achieve').addEventListener('click', confirmAchieve);
+      document.getElementById('btn-cancel-achieve').addEventListener('click', cancelAchieve);
+      document.getElementById('achieve-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'achieve-modal') closeAchieveModal();
+      });
+
+      // 기록 모아보기 모달 이벤트
+      const logModal = document.getElementById('log-modal');
+      document.getElementById('btn-open-log').addEventListener('click', openLogModal);
+      document.getElementById('btn-close-log').addEventListener('click', () => logModal.classList.remove('open'));
+      document.getElementById('btn-ok-log').addEventListener('click', () => logModal.classList.remove('open'));
+      logModal.addEventListener('click', (e) => {
+        if (e.target.id === 'log-modal') logModal.classList.remove('open');
+      });
+      document.querySelectorAll('.log-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeLogFilter = btn.dataset.filter;
+          renderLogList();
+        });
+      });
+
+      // 블록 편집 모달 이벤트
+      document.getElementById('btn-close-edit').addEventListener('click', closeBlockEditor);
+      document.getElementById('btn-done-edit').addEventListener('click', closeBlockEditor);
+      document.getElementById('edit-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'edit-modal') closeBlockEditor();
+      });
+
+      // 설치 안내 모달 이벤트
+      const guideModal = document.getElementById('guide-modal');
+      document.getElementById('btn-install-guide').addEventListener('click', () => guideModal.classList.add('open'));
+      document.getElementById('btn-close-guide').addEventListener('click', () => guideModal.classList.remove('open'));
+      document.getElementById('btn-ok-guide').addEventListener('click', () => guideModal.classList.remove('open'));
+      guideModal.addEventListener('click', (e) => {
+        if (e.target.id === 'guide-modal') guideModal.classList.remove('open');
+      });
+
+      // 저장 & 백업 기능
+      document.getElementById('btn-save-img').addEventListener('click', saveAsImage);
+      document.getElementById('btn-save-lockscreen').addEventListener('click', saveAsLockscreen);
+      document.getElementById('btn-sample').addEventListener('click', fillSampleData);
+      document.getElementById('btn-export').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = '2027_만다라트_백업.json';
+        a.click();
+        showToast('백업 파일이 저장되었어요!');
+      });
+
+      const fileInput = document.getElementById('file-import');
+      document.getElementById('btn-import').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const loaded = JSON.parse(ev.target.result);
+            state = { ...createEmptyState(), ...loaded };
+            saveState();
+            syncHeaderInputs();
+            renderBoard();
+            showToast('데이터를 성공적으로 복원했어요!');
+          } catch (err) {
+            showToast('올바른 백업 파일이 아니에요.');
+          }
+        };
+        reader.readAsText(file);
+        fileInput.value = '';
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        if (!confirm('작성한 모든 목표와 달성 기록을 초기화할까요?')) return;
+        state = createEmptyState();
+        saveState();
+        syncHeaderInputs();
+        renderBoard();
+        showToast('초기화되었어요!');
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
